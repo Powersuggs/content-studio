@@ -11,7 +11,7 @@ import {
 } from "@/lib/books/prompts";
 import { explainDbError } from "@/lib/db-errors";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /**
  * Outline a book from its premise and his own material.
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       await generateJson({
         system: `${OUTLINE_SYSTEM}\n\n${guardrail}\n\n${JSON_ONLY_INSTRUCTION}\n\nReturn exactly this shape:\n${OUTLINE_SHAPE}`,
         user: outlineUserPrompt({ ...book, material }),
-        maxTokens: 4000,
+        maxTokens: 16000,
         useVoice: true,
       }),
     );
