@@ -18,6 +18,10 @@ import { verifySessionToken } from "@/lib/auth/session";
 const PUBLIC_PATHS = [
   "/login",
   "/api/login",
+  // Reports whether signing in is possible at all. Deliberately reachable
+  // without a session: a check that needs a credential is a check that
+  // stops running the day the credential expires.
+  "/api/health",
   // Signing up has to work for someone who has no account yet, which is
   // the entire point of an invite code.
   "/signup",
