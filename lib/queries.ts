@@ -227,14 +227,14 @@ ${HOUSE_RULES}
 VERIFIED FACTS GUARDRAIL:
 ${
   facts.length > 0
-    ? `The creator has researched and verified the following facts, grouped by topic and each tied to a source. Treat these as ground truth and never contradict them. A fact listed under one topic applies ONLY to that topic. Never carry a number or rule across to a different topic because it sounds similar (one loan program's cap is not another's; one brokerage's split is not another's; one state's licensing requirement is not another's). When a fact has a source you may refer to where it came from in general terms, but do not fabricate a citation beyond what is given:\n${factLines}`
+    ? `The creator has researched and verified the following facts, grouped by topic and each tied to a source. Treat these as ground truth and never contradict them. A fact listed under one topic applies ONLY to that topic. Never carry a number or rule across to a different topic because it sounds similar (one brokerage's split is not another's; one state's licensing requirement is not another's; one market's numbers are not another's). When a fact has a source you may refer to where it came from in general terms, but do not fabricate a citation beyond what is given:\n${factLines}`
     : "The creator has not entered any verified, sourced facts yet."
 }
 
 For any OTHER specific number, percentage, split, cap, fee, cost, timeline, program rule, earnings figure, or legal or regulatory claim not covered above, including for a topic with no facts listed at all, do NOT state it. Do not guess, and do not fall back on general training knowledge for it. Write around it instead, and point the reader at the person or document that can confirm it.
 
 Two kinds of specific deserve extra care:
-- Regulated lending and real estate claims. This is a licensed professional's public content, so a wrong specific is a compliance problem, not just an error.
+- Regulated real estate and brokerage claims. This is a licensed professional's public content, so a wrong specific is a compliance problem, not just an error.
 - Income, earnings, commission split, and revenue share figures used while recruiting. Claims about what someone could earn are held to a higher standard than ordinary marketing, and a brokerage usually sets its own rules about what its agents may state publicly. Never generate one that is not in the verified facts above, and never imply a typical or expected income.
 
 Vague-but-correct always beats specific-but-guessed.

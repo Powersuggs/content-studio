@@ -45,9 +45,10 @@
  *
  * THE ONE PLACE THIS DEPARTS FROM THE SOURCE
  * "How Anyone Can Get Rich Starting From Anywhere" is a promise about
- * money. Aaron is a licensed loan officer. A book of his promising an
- * income or wealth outcome is not a style question, it is a compliance
- * problem, and it stays a problem whoever else has done it successfully.
+ * money. Aaron holds professional licences and recruits people who are
+ * deciding where to spend money. A book of his promising an income or
+ * wealth outcome is not a style question, it is a compliance problem, and
+ * it stays a problem whoever else has done it successfully.
  * So the promise rule is deliberately narrower than the source: the
  * subtitle may promise what the reader will UNDERSTAND or be able to DO,
  * never what they will EARN. Suggestions that cross that line are not
@@ -105,7 +106,7 @@ proof: Say where the knowledge came from, so the promise is believable. A number
 - Plain words. A subtitle full of abstractions reads as a book nobody finished.
 
 WHAT YOU MAY NOT PROMISE
-He is a licensed mortgage loan officer, so a promise about money is a compliance problem, not a style choice.
+He holds professional licences and writes for people deciding where to spend money and effort, so a promise about money is a compliance problem, not a style choice.
 - Never promise an income, a profit, a return, wealth, getting rich, financial freedom, or a specific rate or payment.
 - Never promise a guarantee, or that something is risk free, or that a result is certain.
 - You MAY promise what the reader will understand, see differently, stop doing, or be able to do. That is the whole room you have, and it is enough.
@@ -176,8 +177,9 @@ ${material.map((m) => `- ${m}`).join("\n")}`,
  * match is silly.
  *
  * Deliberately not a blanket ban on money words. A subtitle may say the
- * word "commission" or "mortgage", because this is a book about his work.
- * What it may not do is promise the reader an amount or an outcome.
+ * word "commission", because this is a book about his work. What it may
+ * not do is promise the reader an amount or an outcome. The subject of
+ * the book is governed by the house rules, not by this list.
  */
 const RISKY_PROMISE: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bget(ting)?\s+rich\b/i, "promises getting rich"],

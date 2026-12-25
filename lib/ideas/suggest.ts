@@ -1,4 +1,5 @@
 import type { WinningPost, ReferenceMaterial } from "@/lib/queries";
+import { LANES } from "@/lib/writing/house-rules";
 
 /**
  * Ideas proposed from his own best posts.
@@ -25,8 +26,12 @@ export interface IdeaSuggestion {
   because: string;
 }
 
-/** The lanes. Anything outside them is not his account. */
-export const LANES = ["sales", "mindset", "personal brand", "recruiting"] as const;
+/**
+ * The lanes now live with the house rules, so every tool reads the same
+ * list instead of this one feature knowing and the other nine guessing.
+ * Re-exported because this is where the rest of the app imports them from.
+ */
+export { LANES };
 
 export const SUGGEST_SYSTEM = `
 You are proposing new content ideas for a creator, by reading what has
@@ -58,8 +63,8 @@ Hard lines on this:
 - Never reuse their words, their examples or their story.
 - Never propose something that implies he did what they did.
 - Their post being in a lane he does not post in is not a reason to skip
-  it. Several of these are lending posts and lending is closed to him.
-  Take the mechanism into one of HIS lanes instead.
+  it. Several of these will be lending posts, and lending is closed to him
+  (see the house rules). Take the mechanism into one of HIS lanes instead.
 - If a reference post has no transferable mechanism, ignore it. Padding
   the batch with weak ideas to use every source is worse than using one.
 
