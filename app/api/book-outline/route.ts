@@ -11,7 +11,7 @@ import {
 } from "@/lib/books/prompts";
 import { explainDbError } from "@/lib/db-errors";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /**
  * Outline a book from its premise and his own material.

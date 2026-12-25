@@ -13,7 +13,7 @@ import {
 } from "@/lib/ideas/generate";
 import { explainDbError } from "@/lib/db-errors";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /**
  * Turn one idea into one format.
