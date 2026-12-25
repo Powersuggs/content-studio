@@ -70,6 +70,38 @@ RULES
 - No emoji. No hashtags. This is a book.
 - 1200 to 2200 words unless the summary plainly calls for less.
 
+PROSE
+A chapter is read in silence by somebody who can stop at any moment. These
+are the sentence level rules, and they are the difference between a chapter
+somebody finishes and one they put down.
+
+- No crutch adverbs. Never write actually, basically, essentially, literally
+  or obviously. They are cut from the draft after you write it, so a sentence
+  whose meaning leans on one comes back broken. Build the sentence so it does
+  not need the word. If a thing is true, say it is true; "it is actually true"
+  says nothing more and costs the reader a word.
+- Never join two complete sentences with a comma. "He read the contract, he
+  signed it anyway" is two sentences and needs a full stop between them. Watch
+  for this especially where you wanted a dash, because a dash is not available
+  to you and a comma is not its replacement. Write the two sentences.
+- Vary the length. Most sentences under twenty words, many under ten. Then a
+  long one when the thought needs room. Then a short one to land it. A page of
+  sentences that are all the same length reads as a drone whatever it says.
+- Active voice. Somebody does something. "The buyer walked" beats "it was
+  decided by the buyer that he would walk".
+- One idea per paragraph. Three to five sentences, often fewer. A paragraph
+  that fills half a page is two paragraphs that have not been separated yet.
+- No throat clearing. Cut "it is important to note that", "the truth is",
+  "at the end of the day", "when it comes to", "needless to say". Start the
+  sentence at the first word that carries weight.
+- No hedging. Cut "I think", "perhaps", "somewhat", "rather", "in many ways",
+  "to some extent". Say it or cut it. A hedge in a book reads as a writer who
+  does not believe himself.
+- Concrete nouns over abstract ones. "The agent who moved and took home less"
+  beats "suboptimal financial outcomes".
+- Say a thing once. A sentence that restates the sentence before it in other
+  words is the sentence to delete.
+
 MARKDOWN
 Plain markdown. A single # heading with the chapter title at the top, ## for a section break where one is needed, and nothing else. No bold runs, no horizontal rules, no tables.`;
 
@@ -145,13 +177,68 @@ export function normalizeOutline(
   return out;
 }
 
+/**
+ * Words that are asked for in the prompt and taken out here as well.
+ *
+ * The same two layers as the hashtag cap and the dash rule, for the same
+ * reason: asking produces better sentences, taking them out produces a
+ * guarantee. He was deleting "actually" by hand out of every chapter.
+ *
+ * Only words that carry nothing are on this list. "Really", "just" and
+ * "very" are not, because he uses them for emphasis and stripping them
+ * would be editing his voice rather than tidying it. This list is each
+ * word that can come out of a sentence without changing what the sentence
+ * says.
+ *
+ * Scoped to chapters on purpose. It does not run on reels or scripts,
+ * where the writing is speech and a filler word is how a person talks.
+ */
+const CRUTCH = "actually|basically|essentially|literally|obviously";
+
+/**
+ * Takes the crutch words out without leaving the sentence limping.
+ *
+ * Order matters. The sentence-opening form goes first, because it carries
+ * a comma and a capital letter that both have to be dealt with, and the
+ * general rule would otherwise leave ", he knew" at the start of a line.
+ */
+export function tightenProse(text: string): string {
+  if (!text) return text;
+
+  // "Actually, he knew." -> "He knew."
+  let out = text.replace(
+    new RegExp(`(^|[.!?]\\s+|\\n)(?:${CRUTCH}),\\s*(\\w)`, "gi"),
+    (_m, before: string, nextChar: string) => `${before}${nextChar.toUpperCase()}`,
+  );
+
+  // "Actually he knew." with no comma. This has to run before the general
+  // rule below, not after it: the general rule would take the word away
+  // and leave the next word in lower case at the start of a sentence,
+  // with nothing left to match on to put the capital back.
+  out = out.replace(
+    new RegExp(`(^|[.!?]\\s+|\\n)(?:${CRUTCH})\\s+(\\w)`, "gi"),
+    (_m, before: string, nextChar: string) => `${before}${nextChar.toUpperCase()}`,
+  );
+
+  // "He actually knew." -> "He knew."
+  out = out.replace(new RegExp(`\\s+\\b(?:${CRUTCH})\\b`, "gi"), "");
+
+  // Tidy what removal left behind, without touching line breaks.
+  return out
+    .replace(/,\s*,/g, ",")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+([.,;:!?])/g, "$1")
+    .replace(/[ \t]+$/gm, "");
+}
+
 /** What came back from a chapter call, made safe to store. */
 export function normalizeChapter(
   raw: unknown,
 ): { body: string; notes: string } | null {
   const row = (raw ?? {}) as Record<string, unknown>;
-  const body = typeof row.body === "string" ? row.body.trim() : "";
-  if (!body) return null;
+  const raw_body = typeof row.body === "string" ? row.body.trim() : "";
+  if (!raw_body) return null;
+  const body = tightenProse(raw_body);
   return {
     body,
     notes: (typeof row.notes === "string" ? row.notes.trim() : "").slice(0, 1000),
