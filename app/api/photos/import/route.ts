@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { mime, bytes } = await downloadStock(photo.fullUrl);
+    const { mime, bytes } = await downloadStock(photo.candidates);
 
     const savedId = await savePhoto({
       label: labelFrom(photo.tags),
