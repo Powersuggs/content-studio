@@ -3,6 +3,7 @@ import { listBooks } from "@/lib/books/queries";
 import { safeLoad } from "@/lib/db-errors";
 import SetupNotice from "@/components/SetupNotice";
 import NewBook from "@/components/books/NewBook";
+import DeleteBook from "@/components/books/DeleteBook";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,8 +49,14 @@ export default async function BooksPage() {
       ) : (
         <ul className="space-y-2">
           {books.map((b) => (
-            <li key={b.id} className="rounded-xl border border-border bg-panel">
-              <Link href={`/books/${b.id}`} className="block p-3">
+            <li
+              key={b.id}
+              className="flex items-start gap-2 rounded-xl border border-border bg-panel pr-3"
+            >
+              {/* The link and the delete button are siblings rather than
+                  nested: a button inside a link that covers the whole row
+                  is a button that navigates instead of deleting. */}
+              <Link href={`/books/${b.id}`} className="block min-w-0 flex-1 p-3">
                 <span className="text-sm font-medium text-text">{b.title}</span>
                 {b.subtitle && (
                   <span className="block text-xs text-muted">{b.subtitle}</span>
@@ -59,6 +66,14 @@ export default async function BooksPage() {
                   {(b.words ?? 0).toLocaleString()} words
                 </span>
               </Link>
+              <div className="flex items-center self-center">
+                <DeleteBook
+                  id={b.id}
+                  title={b.title}
+                  chapters={b.chapters ?? 0}
+                  drafted={b.drafted ?? 0}
+                />
+              </div>
             </li>
           ))}
         </ul>
