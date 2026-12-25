@@ -1,4 +1,5 @@
 import type { Chapter } from "./types";
+import { applyHouseRules } from "@/lib/writing/house-rules";
 
 /**
  * What the model is told when it outlines a book, and when it drafts a
@@ -238,7 +239,20 @@ export function normalizeChapter(
   const row = (raw ?? {}) as Record<string, unknown>;
   const raw_body = typeof row.body === "string" ? row.body.trim() : "";
   if (!raw_body) return null;
-  const body = tightenProse(raw_body);
+  // The house rules run a second time here, on the chapter itself.
+  //
+  // They already ran once, on the model's reply, but that reply is JSON
+  // and this chapter was a string inside it. A dash the model wrote as
+  // \u2014 is six harmless characters at that point and only becomes a
+  // dash when the JSON is parsed, which happens after the rules have
+  // been and gone. Six of them reached a finished book that way, while
+  // the crutch words were caught, because tightenProse runs down here
+  // where the text is real.
+  //
+  // Running them twice costs nothing: both passes do nothing to text
+  // that is already clean. Leaving the gap open costs a retired brand
+  // name in print one day.
+  const body = tightenProse(applyHouseRules(raw_body));
   return {
     body,
     notes: (typeof row.notes === "string" ? row.notes.trim() : "").slice(0, 1000),
