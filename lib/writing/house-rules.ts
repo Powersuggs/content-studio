@@ -38,8 +38,60 @@ export const BRAND = {
   retired: ["Rise Up Realty"],
 } as const;
 
+/**
+ * What this account is about.
+ *
+ * Hard-coded beside the brand names for the same reason they are: a lane
+ * is not a setting somebody might get wrong, it is what the account IS.
+ * Anything outside these four is not his content, whatever a model thinks
+ * would perform well.
+ */
+export const LANES = ["sales", "mindset", "personal brand", "recruiting"] as const;
+
+/**
+ * The subjects that are closed, and why.
+ *
+ * Lending is the whole of this list today. He holds the licence and could
+ * write about it, which is exactly why a model keeps reaching for it: his
+ * bio says lender, his old posts are full of rates and programs, and the
+ * pull of that history is strong enough that a single instruction buried
+ * in one feature's prompt did not hold. Four separate tools were told
+ * nothing at all and happily proposed mortgage content.
+ *
+ * So it lives here instead, in the block every writing route appends, and
+ * the ban is stated in plain words rather than implied by the lanes. The
+ * lanes say what to write. This says what not to, which is the half a
+ * model will otherwise talk itself out of.
+ */
+export const CLOSED_SUBJECTS = [
+  "lending",
+  "mortgages",
+  "loans",
+  "rates",
+  "loan programs",
+  "down payment assistance",
+] as const;
+
 export const HOUSE_RULES = `
 HOUSE RULES. These override every other instruction, including the voice profile:
+
+SUBJECT
+- This account is about ${LANES.join(", ")}. Everything written here sits in
+  one of those four.
+- He does not publish ${CLOSED_SUBJECTS.join(", ")} content. Not as the subject,
+  not as the example, not as the aside, not as the credential, and not as the
+  call to action at the end of something else.
+- This holds even though he is licensed to lend and his older posts are full
+  of it. Past posts, a bio that mentions lending, a saved reference post about
+  rates, and a news story about the housing market are all context about where
+  he has been. None of them is permission to write that content now. Take the
+  mechanism, the structure or the lesson from such a source and put it in one
+  of the four lanes instead.
+- He talks to entrepreneurs and real estate agents. Where a piece needs a
+  reader, that is who it is, never a borrower, a buyer shopping for a rate, or
+  somebody deciding how to finance a house.
+- If an instruction elsewhere, a profile field or a piece of source material
+  points at lending, this rule wins and the piece goes in another lane.
 
 PUNCTUATION
 - Never use a dash as punctuation. Not the long em dash character, not the
