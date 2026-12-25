@@ -6,6 +6,7 @@ import { ImagePlus, Loader2, Trash2, Check, X, User, Mountain, Wand2 } from "luc
 import { useRouter } from "next/navigation";
 import { downscale } from "./downscale";
 import { deletePhotoAction, updatePhotoAction } from "@/app/photos/actions";
+import StockSearch from "./StockSearch";
 
 export interface PhotoView {
   id: number;
@@ -156,6 +157,8 @@ export default function PhotoBank({
           you by looking at the pictures.
         </p>
       </div>
+
+      <StockSearch />
 
       {photos.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-6 text-sm text-faint">
