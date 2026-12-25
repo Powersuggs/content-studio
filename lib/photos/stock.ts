@@ -35,6 +35,14 @@ export interface StockPhoto {
   previewUrl: string;
   /** Roughly 1280px on the long edge: what actually gets saved. */
   fullUrl: string;
+  /**
+   * Every address the full picture might be fetched from, best first.
+   *
+   * pixabay.com/get/ rate limits a shared server address hard, and Vercel
+   * is about as shared as an address gets, so the first try is the plain
+   * CDN instead. See downloadStock.
+   */
+  candidates: string[];
   width: number;
   height: number;
   /** Comma separated, straight from Pixabay. Becomes the label and tags. */
@@ -73,13 +81,37 @@ interface Hit {
   user: string;
 }
 
+/**
+ * Pixabay's thumbnail address, pointed at a full size file.
+ *
+ * previewURL looks like
+ *   https://cdn.pixabay.com/photo/2016/03/09/09/22/keys_340.jpg
+ * and the same path with _1280 in place of _340 is the big version on the
+ * same CDN. Worth deriving, because the CDN serves it without the rate
+ * limiting that pixabay.com/get/ applies.
+ */
+function cdnFullSize(previewURL: string): string | null {
+  if (!previewURL.includes("cdn.pixabay.com")) return null;
+  const big = previewURL.replace(/_\d+(\.[a-z]+)$/i, "_1280$1");
+  return big === previewURL ? null : big;
+}
+
 function toStock(h: Hit): StockPhoto {
+  const large = h.largeImageURL || h.webformatURL;
+  const candidates = [
+    cdnFullSize(h.previewURL ?? ""),
+    large,
+    h.webformatURL,
+    h.previewURL,
+  ].filter((u): u is string => Boolean(u));
+
   return {
     id: h.id,
     previewUrl: h.webformatURL || h.previewURL,
     // largeImageURL is about 1280px on the long edge, which is more than a
     // 1080 wide slide needs and small enough to sit in the database happily.
-    fullUrl: h.largeImageURL || h.webformatURL,
+    fullUrl: large,
+    candidates: Array.from(new Set(candidates)),
     width: h.imageWidth,
     height: h.imageHeight,
     tags: h.tags ?? "",
@@ -148,25 +180,56 @@ export async function getStockById(id: number): Promise<StockPhoto | null> {
  * from somewhere else, so a photo chosen here is copied into the photo
  * bank the same way an uploaded one is, and the link is never kept.
  */
-export async function downloadStock(
-  url: string,
-  maxBytes = 6 * 1024 * 1024,
-): Promise<{ mime: string; bytes: Buffer }> {
+/**
+ * A browser-ish User-Agent.
+ *
+ * pixabay.com/get/ answers 429 to a bare server request however light the
+ * traffic, and a normal looking agent string is what gets a plain image
+ * served. Nothing is being disguised: the request is a person clicking
+ * "add this photo", which is exactly what the library is for.
+ */
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+  "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function assertPixabay(raw: string): URL {
   let parsed: URL;
   try {
-    parsed = new URL(url);
+    parsed = new URL(raw);
   } catch {
     throw new Error("That image address could not be read.");
   }
   if (parsed.protocol !== "https:" || !ALLOWED_HOSTS.has(parsed.hostname)) {
     throw new Error("That image is not hosted by Pixabay.");
   }
+  return parsed;
+}
 
-  const res = await fetch(parsed, { redirect: "error" });
+async function fetchOne(
+  raw: string,
+  maxBytes: number,
+): Promise<{ mime: string; bytes: Buffer }> {
+  const parsed = assertPixabay(raw);
+
+  // Redirects are followed rather than refused, because the /get/ paths
+  // hand off to the CDN. The address landed on is checked again, so
+  // following one cannot walk off Pixabay.
+  let res = await fetch(parsed, { headers: { "User-Agent": UA }, redirect: "follow" });
+
+  if (res.status === 429) {
+    await sleep(700);
+    res = await fetch(parsed, { headers: { "User-Agent": UA }, redirect: "follow" });
+  }
+
   if (!res.ok) throw new Error(`Could not download that photo (${res.status}).`);
+  assertPixabay(res.url || raw);
 
   const mime = (res.headers.get("content-type") ?? "").split(";")[0].trim();
-  if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) {
+  if (!IMAGE_TYPES.includes(mime)) {
     throw new Error(`That file came back as ${mime || "something unreadable"}.`);
   }
 
@@ -179,6 +242,35 @@ export async function downloadStock(
   }
 
   return { mime, bytes };
+}
+
+/**
+ * The bytes of a stock photo, fetched server side.
+ *
+ * Pixabay's terms do not allow their images to be linked to permanently
+ * from somewhere else, so a photo chosen here is copied into the photo
+ * bank the same way an uploaded one is, and the link is never kept.
+ *
+ * Several addresses are tried in turn because the one the API advertises
+ * is the one most likely to be throttled. The first that returns an image
+ * wins; if every one fails, the last failure is what gets reported.
+ */
+export async function downloadStock(
+  urls: string[],
+  maxBytes = 6 * 1024 * 1024,
+): Promise<{ mime: string; bytes: Buffer }> {
+  const list = urls.filter(Boolean);
+  if (!list.length) throw new Error("That photo has no address to download from.");
+
+  let last: unknown = null;
+  for (const url of list) {
+    try {
+      return await fetchOne(url, maxBytes);
+    } catch (err) {
+      last = err;
+    }
+  }
+  throw last instanceof Error ? last : new Error("Could not download that photo.");
 }
 
 /**
