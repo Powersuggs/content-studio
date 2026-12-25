@@ -299,6 +299,13 @@ function ChapterRow({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error ?? "Could not write that chapter.");
+      // Put the chapter in the box directly. router.refresh() is not
+      // enough on its own: this textarea reads its value from useState,
+      // which takes an initial value once and ignores every fresher one
+      // that arrives afterwards. The chapter saved correctly, the page
+      // went on saying "not written yet", and the natural response to
+      // that is to press the button and pay for the chapter twice.
+      if (typeof data.body === "string") setBody(data.body);
       if (data.notes) setNotes(String(data.notes));
       router.refresh();
     } catch (e) {
