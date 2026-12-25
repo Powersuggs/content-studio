@@ -11,7 +11,7 @@ import {
 } from "@/lib/news/prompt";
 import { explainDbError } from "@/lib/db-errors";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /**
  * React to something that happened.

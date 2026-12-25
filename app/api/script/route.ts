@@ -4,6 +4,17 @@ import { SIGNAL_READING_GUIDE, JSON_ONLY_INSTRUCTION } from "@/lib/ai/signals";
 import { getMyPostById, saveScript, getWritingGuardrail } from "@/lib/queries";
 import { explainDbError } from "@/lib/db-errors";
 
+/**
+ * How long this is allowed to take.
+ *
+ * A ceiling, not a reservation: a call that finishes in eight seconds is
+ * billed for eight. The old sixty was below what a full generation
+ * actually takes once there is credit on the key to run it, so the
+ * function was being killed mid-answer and the browser saw a bare 504
+ * with no reason in it.
+ */
+export const maxDuration = 120;
+
 interface ScriptResponse {
   hook: string;
   script: string;
