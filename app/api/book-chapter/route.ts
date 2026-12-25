@@ -60,7 +60,12 @@ export async function POST(request: Request) {
     }
 
     await saveChapterBody(chapterId, result.body);
-    return NextResponse.json({ notes: result.notes });
+    // The chapter goes back in the reply as well as into the database.
+    // The editor cannot show what it was not given: its text lives in
+    // state that is set once, so a reply carrying only the notes left a
+    // saved chapter reading "not written yet" until a manual reload, and
+    // the obvious thing to do about that is press the button again.
+    return NextResponse.json({ body: result.body, notes: result.notes });
   } catch (err) {
     const explained = explainDbError(err);
     if (explained) return NextResponse.json({ error: explained }, { status: 503 });
