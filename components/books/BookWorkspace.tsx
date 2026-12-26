@@ -2,10 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ListTree, Loader2, PenLine, Check, ChevronUp, ChevronDown,
-  Trash2, Plus, Download, AlertCircle,
-} from "lucide-react";
+import { AlertCircle, BookOpen, Check, ChevronDown, ChevronUp, Download, ListTree, Loader2, PenLine, Plus, Trash2 } from "lucide-react";
 import MicButton from "@/components/voice/MicButton";
 import TitleSuggestions from "@/components/books/TitleSuggestions";
 import { countWords, type Book, type Chapter } from "@/lib/books/types";
@@ -206,6 +203,18 @@ export default function BookWorkspace({
             Download
           </a>
         )}
+        {drafted > 0 && (
+          <a
+            href={`/api/book-print?id=${book.id}`}
+            target="_blank"
+            rel="noopener"
+            title="Opens the book laid out as a book. Print it to PDF from there."
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm text-muted"
+          >
+            <BookOpen size={15} />
+            Print as a book
+          </a>
+        )}
         {message && <span className="text-xs text-muted">{message}</span>}
       </div>
 
@@ -299,13 +308,6 @@ function ChapterRow({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error ?? "Could not write that chapter.");
-      // Put the chapter in the box directly. router.refresh() is not
-      // enough on its own: this textarea reads its value from useState,
-      // which takes an initial value once and ignores every fresher one
-      // that arrives afterwards. The chapter saved correctly, the page
-      // went on saying "not written yet", and the natural response to
-      // that is to press the button and pay for the chapter twice.
-      if (typeof data.body === "string") setBody(data.body);
       if (data.notes) setNotes(String(data.notes));
       router.refresh();
     } catch (e) {
