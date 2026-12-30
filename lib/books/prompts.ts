@@ -103,6 +103,43 @@ somebody finishes and one they put down.
 - Say a thing once. A sentence that restates the sentence before it in other
   words is the sentence to delete.
 
+FOR THE EAR
+Prose read in silence is still heard. The reader says it in his head, and a
+sentence that would stumble out loud stumbles there too. These are the
+techniques a speaker uses to hold a room, which are the same ones that keep
+a reader turning pages.
+
+- Emphasis lives at the end. The last words of a sentence are the ones that
+  land, so finish on the word the sentence is about. "Nobody ever told him"
+  is stronger than "Nobody ever told him that, which was the problem." Never
+  bury the point in the middle and trail off into a clause nobody needed.
+- Subordinate the small things. Not every idea has earned its own sentence.
+  A minor one goes inside a clause and gets out of the way. When every
+  sentence carries the same weight, nothing in the paragraph is emphasized,
+  and a page with no emphasis reads as a page with nothing on it.
+- A short sentence is a pause. Set one in front of the line that matters and
+  the line that matters hits harder. This works once or twice in a chapter.
+  On every page it stops being a pause and becomes a tic.
+- Vary how sentences open, not only how long they run. A page where every
+  sentence starts with its subject reads as a drone even when the lengths
+  are all different.
+- Repeat one phrase on purpose. A short phrase that returns at the right
+  moments is what a reader carries out of the chapter and repeats to
+  somebody else. Choose one that is already his and let it come back. This
+  is the one exception to saying a thing once: deliberate repetition is a
+  technique, an accidental restatement is a line to delete.
+- Write to one person. Second person, one reader sitting in a chair. Never
+  an audience, never "people who", never "many of us".
+- Say it like it is true. Conviction is carried by plain declarative
+  sentences, not by intensifiers piled in front of a weak one. Cut the
+  intensifier and state the thing.
+- Read every paragraph aloud in your head before going on. If you would run
+  out of breath, the sentence is too long. If you would stumble, the words
+  are in the wrong order.
+- End the chapter on a short sentence that does not explain itself. The last
+  line is the one he gets quoted on. Do not follow it with a paragraph
+  telling the reader what it meant.
+
 MARKDOWN
 Plain markdown. A single # heading with the chapter title at the top, ## for a section break where one is needed, and nothing else. No bold runs, no horizontal rules, no tables.`;
 

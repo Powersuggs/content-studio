@@ -1,0 +1,26 @@
+Add "Print as a book" so a finished book leaves as a book
+
+Download gives markdown, which is the right master copy and the wrong thing
+to hand anybody. A finished book had to be typeset by hand before it could
+go to a publisher.
+
+Adds /api/book-print: the same book, laid out as a book. Half title, title
+page, copyright, contents, chapters opening on their own page, drop caps,
+justified text, and the chapter-ending blocks boxed. Ctrl+P and Save as PDF
+from there.
+
+A route handler, not a page, because a page arrives wrapped in the app's
+sidebar and a book interior cannot share a document with a navigation rail.
+
+The PDF is made by the browser rather than on the server. Rendering seventy
+pages server-side means shipping a headless browser into a serverless
+function: slow, heavy, and first to time out. The browser already has that
+engine, it is the same engine, and it costs nothing.
+
+Two things it deliberately does not do. It does not force chapters onto
+right-hand pages, because the CSS for that is not supported by the renderer
+and the only reliable way is to measure the output and insert blanks until
+it settles. It does not write the chapter-ending blocks either; it lays out
+whatever is in the chapter.
+
+No database change.
